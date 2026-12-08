@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banekalender – Andebu IL Fotball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f172a; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --line2:#f1f5f9;
+    --bg:#ffffff; --closed:#eef1f6;
+    --tren:#1d4ed8; --tren-bg:#dbeafe; --kamp:#dc2626; --kamp-bg:#fee2e2;
+    --now:#ef4444; --slot:40px; --timew:64px; --colw:150px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent;font-family:Poppins,system-ui,sans-serif;color:var(--ink)}
+  .kort{background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.06);overflow:hidden;display:flex;flex-direction:column;height:100vh;max-height:100vh}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .tittel{display:flex;align-items:center;gap:12px}
+  .ikon{width:40px;height:40px;border-radius:10px;background:var(--navy);display:grid;place-items:center;color:#fff}
+  .tittel h1{font-size:18px;margin:0;font-weight:600}
+  .tittel div div{font-size:13px;color:var(--muted)}
+  .kontroller{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .gruppe{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  button,select{font:inherit;font-size:14px;color:var(--ink)}
+  .gruppe button{border:0;background:#fff;padding:8px 12px;cursor:pointer}
+  .gruppe button:disabled{opacity:.35;cursor:default}
+  .dato{min-width:170px;text-align:center;font-weight:600;padding:8px 10px;border-left:1px solid var(--line);border-right:1px solid var(--line);font-size:14px}
+  .knapp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500}
+  .bytt button{padding:8px 14px;font-weight:500;color:var(--muted)}
+  .bytt button.aktiv{background:var(--navy);color:#fff}
+  select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;max-width:200px}
+  .melding{padding:10px 20px;font-size:13px;background:#fffbeb;color:#92400e;border-bottom:1px solid #fde68a;display:none}
+  .rutenett-wrap{flex:1;overflow:auto;position:relative}
+  .rutenett{display:grid;position:relative;min-width:100%}
+  .hode{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 1px 0 var(--line)}
+  .hcelle{position:sticky;top:0;z-index:5;background:#fff;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;font-weight:500;text-align:center;padding:9px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hcelle.anlegg{font-weight:600;background:#f8fafc}
+  .hcelle.rad2{top:40px}
+  .hcelle.dobbel{height:80px}
+  .hcelle.idag{color:var(--now)}
+  .hcelle small{display:block;white-space:nowrap;color:var(--muted);font-weight:400;font-size:12px}
+  .tidhode{position:sticky;left:0;top:0;z-index:6;height:80px;background:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);display:grid;place-items:center;border-bottom:1px solid var(--line)}
+  .tidkol{position:sticky;left:0;z-index:4;background:#fff}
+  .tid{height:var(--slot);font-size:12px;color:#94a3b8;text-align:right;padding-right:10px;transform:translateY(-8px)}
+  .tid.hel{color:var(--ink);font-weight:600}
+  .kol{position:relative;border-left:1px solid var(--line)}
+  .kol .linje{height:var(--slot);border-bottom:1px solid var(--line2)}
+  .kol .linje.hel{border-bottom-color:var(--line)}
+  .okt{position:absolute;border-radius:8px;padding:4px 7px;font-size:12px;line-height:1.3;overflow:hidden;cursor:pointer;background:var(--tren-bg);border-left:4px solid var(--tren);color:#0b2a6f;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .okt:hover{z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .okt.kamp{background:var(--kamp-bg);border-left-color:var(--kamp);color:#7f1d1d}
+  .okt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .okt span{display:block;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .okt .merke{display:inline-block;background:var(--kamp);color:#fff;border-radius:4px;font-size:10px;font-weight:700;padding:0 4px;margin-left:4px;vertical-align:1px}
+  .naa{position:absolute;left:0;right:0;height:2px;background:var(--now);z-index:3;pointer-events:none}
+  .naa-merke{position:absolute;left:4px;transform:translateY(-50%);background:var(--now);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;z-index:7}
+  .uke{display:grid;grid-template-columns:repeat(7,minmax(160px,1fr));min-height:100%}
+  .ukedag{border-left:1px solid var(--line);display:flex;flex-direction:column}
+  .ukedag:first-child{border-left:0}
+  .ukedag.idag{background:#fff7f7}
+  .ukehode{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);text-align:center;font-weight:600;font-size:14px;padding:10px 6px}
+  .ukedag.idag .ukehode{color:var(--now);background:#fff7f7}
+  .ukehode small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .ukeliste{padding:8px;display:flex;flex-direction:column;gap:6px}
+  .ukekort{background:var(--tren-bg);border-left:4px solid var(--tren);border-radius:8px;padding:6px 8px;cursor:pointer;color:#0b2a6f}
+  .ukekort.kamp{background:var(--kamp-bg);border-left-color:var(--kamp);color:#7f1d1d}
+  .ukekort.ferdig{opacity:.45}
+  .ukekort:hover{box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .ukekort .kl{font-size:12px;font-weight:600}
+  .ukekort .lag{font-size:13px;font-weight:600;line-height:1.25;margin:1px 0}
+  .ukekort .sted{font-size:12px;opacity:.8}
+  .ukekort .merke,.okt .merke{display:inline-block;background:var(--kamp);color:#fff;border-radius:4px;font-size:10px;font-weight:700;padding:0 4px;margin-left:6px;vertical-align:1px}
+  .ingen{font-size:12px;color:#94a3b8;text-align:center;padding:12px 0}
+  @media (max-width:700px){ .uke{grid-template-columns:1fr} .ukedag{border-left:0;border-bottom:1px solid var(--line)} .ukehode{text-align:left;padding:10px 14px} .ukehode small{display:inline;margin-left:8px} }
+  .tom{padding:40px 20px;text-align:center;color:var(--muted)}
+  footer{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:10px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .forklaring{display:flex;gap:14px;flex-wrap:wrap}
+  .forklaring i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+  .popup-bak{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .popup{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .popup h2{font-size:17px;margin:0 0 4px}
+  .popup .rad{font-size:14px;margin:6px 0;color:var(--ink)}
+  .popup .rad span{color:var(--muted);display:inline-block;width:70px}
+  .popup .lukk{margin-top:12px;width:100%}
+  .laster{padding:60px 20px;text-align:center;color:var(--muted)}
+  @media (max-width:700px){
+    :root{--colw:130px;--timew:52px}
+    header{padding:12px}
+    .dato{min-width:120px;font-size:13px}
+    select{max-width:150px}
+  }
+</style>
+</head>
+<body>
+<div class="kort">
+  <header>
+    <div class="tittel">
+      <div class="ikon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <div><h1>Banekalender</h1><div id="undertittel">Laster …</div></div>
+    </div>
+    <div class="kontroller">
+      <select id="velgLag" aria-label="Velg lag"><option value="">Alle lag</option></select>
+      <select id="velgAnlegg" aria-label="Velg anlegg"><option value="">Alle anlegg</option></select>
+      <div class="gruppe">
+        <button id="forrige" aria-label="Forrige">&#8249;</button>
+        <div class="dato" id="datoTekst">–</div>
+        <button id="neste" aria-label="Neste">&#8250;</button>
+      </div>
+      <button class="knapp" id="idag">I dag</button>
+      <div class="gruppe bytt">
+        <button id="visDag" class="aktiv">Dag</button>
+        <button id="visUke">Uke</button>
+      </div>
+    </div>
+  </header>
+  <div class="melding" id="melding"></div>
+  <div class="rutenett-wrap" id="wrap"><div class="laster">Henter treningstider og kamper …</div></div>
+  <footer>
+    <div class="forklaring">
+      <span><i style="background:var(--tren-bg);border-left:3px solid var(--tren)"></i>Trening</span>
+      <span><i style="background:var(--kamp-bg);border-left:3px solid var(--kamp)"></i>Kamp</span>
+    </div>
+    <div id="oppdatert">Kilde: SB2</div>
+  </footer>
+</div>
+
+<div class="popup-bak" id="popupBak">
+  <div class="popup" role="dialog" aria-modal="true">
+    <h2 id="pTittel"></h2>
+    <div id="pInnhold"></div>
+    <button class="knapp lukk" id="pLukk">Lukk</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- Innstillinger ----------
+  const API = (new URLSearchParams(location.search).get('kilde')) || '/api/uke';
+  const OPPDATER_MIN = 10;
+  const MIN_START = 15 * 60, MIN_SLUTT = 21 * 60; // vis minst 15–21
+
+  const DAGNAVN = ['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'];
+  const MND = {jan:0,feb:1,mar:2,apr:3,mai:4,jun:5,jul:6,aug:7,sep:8,okt:9,nov:10,des:11};
+  const MNDKORT = ['jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'];
+
+  const q = new URLSearchParams(location.search);
+  const state = {
+    visning: q.get('visning') === 'uke' ? 'uke' : (q.get('visning') === 'dag' ? 'dag' : (innerWidth < 700 ? 'dag' : 'dag')),
+    lag: q.get('lag') || '',
+    anlegg: q.get('anlegg') || '',
+    frem: 0,            // antall uker fremover
+    dagIndex: null,     // 0–6 i uka
+    uker: {},           // cache: frem -> data | {ikke:true}
+    maksFrem: 8,
+  };
+
+  const $ = id => document.getElementById(id);
+
+  // ---------- Tolking av SB2-siden ----------
+  const ren = s => (s || '').replace(/ /g, ' ').replace(/[ \t]+/g, ' ').trim();
+
+  function erRod(el) {
+    const st = (el.getAttribute && el.getAttribute('style')) || '';
+    if (/(^|;)\s*color\s*:\s*(#f00\b|#ff0000|red\b|rgb\(\s*255\s*,\s*0\s*,\s*0)/i.test(st)) return true;
+    const fc = el.getAttribute && el.getAttribute('color');
+    if (fc && /^(#?f00|#?ff0000|red)$/i.test(fc.trim())) return true;
+    const kl = (el.className && typeof el.className === 'string') ? el.className : '';
+    return /\b(kamp|match|fixed|red)\b/i.test(kl) && !/bg|background/i.test(kl);
+  }
+
+  // Gjør en celle om til tekst + info om rød tekst og lenker
+  function cellTekst(celle) {
+    let tekst = '';
+    const rode = [], lenker = [];
+    (function gaa(n, rod) {
+      if (n.nodeType === 3) {
+        const t = n.nodeValue.replace(/ /g, ' ');
+        if (rod && t.trim()) rode.push([tekst.length, tekst.length + t.length]);
+        tekst += t; return;
+      }
+      if (n.nodeType !== 1) return;
+      const tag = n.tagName;
+      if (tag === 'BR') { tekst += '\n'; return; }
+      if (tag === 'SCRIPT' || tag === 'STYLE') return;
+      const r = rod || erRod(n);
+      if (tag === 'A' && n.getAttribute('href')) lenker.push([tekst.length, n.getAttribute('href')]);
+      const blokk = /^(DIV|P|TR|LI|TABLE|H\d)$/.test(tag);
+      if (blokk) tekst += '\n';
+      n.childNodes.forEach(c => gaa(c, r));
+      if (blokk) tekst += '\n';
+    })(celle, false);
+    return { tekst, rode, lenker };
+  }
+
+  function lagDato(dagTall, mndNavn, aar, uke) {
+    const m = MND[mndNavn.slice(0,3).toLowerCase()];
+    if (m === undefined) return null;
+    let y = aar;
+    if (uke >= 50 && m === 0) y = aar + 1;
+    if (uke === 1 && m === 11) y = aar - 1;
+    return new Date(y, m, dagTall);
+  }
+
+  function parseSB2(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const alt = ren(doc.body ? doc.body.textContent : '');
+    const wm = alt.match(/Uke\s*nr\.?\s*(\d+)\s*,?\s*(\d{4})?/i);
+    const uke = wm ? +wm[1] : null;
+    const aar = wm && wm[2] ? +wm[2] : new Date().getFullYear();
+
+    // Finn raden med ukedagene
+    const dagRe = /^(mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)\s*(\d{1,2})\.?\s*([a-zæøå]+)/i;
+    let tabell = null, hodeRad = null, dagKol = [];
+    for (const tr of doc.querySelectorAll('tr')) {
+      const celler = [...tr.children].filter(c => c.tagName === 'TD' || c.tagName === 'TH');
+      let kol = 0; const funnet = [];
+      for (const c of celler) {
+        const m = ren(c.textContent).match(dagRe);
+        if (m) funnet.push({ kol, dag: DAGNAVN.indexOf(m[1].toLowerCase()), dato: lagDato(+m[2], m[3], aar, uke) });
+        kol += +(c.getAttribute('colspan') || 1);
+      }
+      if (funnet.length >= 5) { tabell = tr.closest('table'); hodeRad = tr; dagKol = funnet; break; }
+    }
+    if (!tabell) throw new Error('Fant ikke ukeoversikten i SB2-dataene.');
+
+    // Én kolonne per ukedag (sorter mandag–søndag, fjern dubletter)
+    const perDag = new Map();
+    dagKol.forEach(d => { if (!perDag.has(d.dag) && d.dato) perDag.set(d.dag, d); });
+    const dager = [...perDag.values()].sort((a, b) => a.dato - b.dato);
+    const kolTilDag = new Map(dager.map(d => [d.kol, d]));
+
+    const rader = [...tabell.querySelectorAll('tr')].filter(r => r.closest('table') === tabell);
+    const start = rader.indexOf(hodeRad) + 1;
+    const baner = [], okter = [];
+    let passiv = false;
+    const tidRe = /(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/g;
+
+    for (let i = start; i < rader.length; i++) {
+      const tr = rader[i];
+      const celler = [...tr.children].filter(c => c.tagName === 'TD' || c.tagName === 'TH');
+      const radTekst = ren(tr.textContent);
+      if (/passive baner/i.test(radTekst) && celler.length <= 2) { passiv = true; continue; }
+      if (/aktive baner/i.test(radTekst) && celler.length <= 2) { passiv = false; continue; }
+      if (celler.length < 3 || passiv) continue;
+
+      // Banenavn = første linje i første celle
+      const forste = cellTekst(celler[0]).tekst.split('\n').map(ren).filter(Boolean);
+      let navn = (forste[0] || '').split(/Adresse:|Kontaktperson:|Anlegg:/i)[0].trim().replace(/\.$/, '');
+      if (!navn || dagRe.test(navn)) continue;
+      const punkt = navn.indexOf('.');
+      const anlegg = punkt > 0 ? navn.slice(0, punkt).trim() : navn;
+      const del = punkt > 0 ? navn.slice(punkt + 1).trim().replace(/\.$/, '') : '';
+      const bane = { id: navn, navn, anlegg, del: del || anlegg };
+      baner.push(bane);
+
+      let kol = 0;
+      for (const c of celler) {
+        const dag = kolTilDag.get(kol);
+        kol += +(c.getAttribute('colspan') || 1);
+        if (!dag) continue;
+        const { tekst, rode, lenker } = cellTekst(c);
+        const treff = [...tekst.matchAll(tidRe)];
+        treff.forEach((m, j) => {
+          const fra = m.index, til = j + 1 < treff.length ? treff[j + 1].index : tekst.length;
+          const bit = tekst.slice(fra, til);
+          const s = +m[1] * 60 + +m[2], e = +m[3] * 60 + +m[4];
+          if (!(e > s)) return;
+          const linjer = bit.split('\n').map(ren).filter(Boolean);
+          let lag = (bit.match(/Lagnavn:\s*([^\n]+)/i) || [])[1];
+          lag = lag ? ren(lag.split(/\s(?:Bane|Anlegg|Adresse|Kontaktperson):/i)[0]) : '';
+          if (!lag) lag = ren((linjer[0] || '').replace(m[0], '')) || (linjer[1] || 'Booket');
+          const ekstra = linjer.slice(1).filter(l => !/^Lagnavn:/i.test(l) && !l.endsWith('..') && !/^(Adresse|Kontaktperson):/i.test(l)).map(l => /^Bane:\s*Del$/i.test(l) ? 'Deler banen med andre lag' : l.replace(/^Anlegg:\s*/i, 'Anlegg: '));
+          const rod = rode.some(([a, b]) => a < til && b > fra);
+          const kamp = rod || /\b(kamp|cup|seriekamp|treningskamp)\b/i.test(bit);
+          const lenke = (lenker.find(([p]) => p >= fra && p < til) || [])[1] || '';
+          okter.push({ bane: bane.id, anlegg, banenavn: bane.del, dag: dag.dag, dato: dag.dato, s, e, lag, kamp, ekstra, lenke });
+        });
+      }
+    }
+    return { uke, aar, dager, baner, okter };
+  }
+
+  // ---------- Henting ----------
+  async function hentUke(frem) {
+    if (state.uker[frem]) return state.uker[frem];
+    const r = await fetch(API + (API.includes('?') ? '&' : '?') + 'uke=' + frem, { cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.grunn === 'ikke-tilgjengelig') { state.uker[frem] = { ikke: true }; state.maksFrem = Math.min(state.maksFrem, frem - 1); return state.uker[frem]; }
+      throw new Error(j.melding || 'Kunne ikke hente data fra SB2.');
+    }
+    const data = parseSB2(j.html);
+    data.hentet = new Date();
+    state.uker[frem] = data;
+    return data;
+  }
+
+  // ---------- Hjelpere ----------
+  const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const sammeDag = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const datoKort = d => `${String(d.getDate()).padStart(2,'0')}. ${MNDKORT[d.getMonth()]} ${d.getFullYear()}`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function filtrer(okter) {
+    return okter.filter(o =>
+      (!state.lag || o.lag === state.lag) &&
+      (!state.anlegg || o.anlegg === state.anlegg));
+  }
+
+  // Legg overlappende økter side om side
+  function plasser(liste) {
+    const sortert = [...liste].sort((a, b) => a.s - b.s || b.e - a.e);
+    let klynge = [], klyngeSlutt = -1;
+    const ferdig = () => {
+      const baner = [];
+      klynge.forEach(o => {
+        let i = baner.findIndex(sl => sl <= o.s);
+        if (i < 0) { i = baner.length; baner.push(0); }
+        baner[i] = o.e; o._lane = i;
+      });
+      klynge.forEach(o => o._lanes = baner.length);
+    };
+    sortert.forEach(o => {
+      if (o.s >= klyngeSlutt && klynge.length) { ferdig(); klynge = []; }
+      klynge.push(o); klyngeSlutt = Math.max(klyngeSlutt, o.e);
+    });
+    if (klynge.length) ferdig();
+    return sortert;
+  }
+
+  function tidsrom(okter) {
+    let s = MIN_START, e = MIN_SLUTT;
+    okter.forEach(o => { s = Math.min(s, o.s); e = Math.max(e, o.e); });
+    return [Math.floor(s / 60) * 60, Math.ceil(e / 60) * 60];
+  }
+
+  function fyllValg(data) {
+    const lag = [...new Set(Object.values(state.uker).flatMap(u => u.okter ? u.okter.map(o => o.lag) : []))].sort((a, b) => a.localeCompare(b, 'no'));
+    const anlegg = [...new Set(data.baner.map(b => b.anlegg))];
+    const sett = (sel, verdier, alle) => {
+      const v = sel.value || (sel.id === 'velgLag' ? state.lag : state.anlegg);
+      sel.innerHTML = `<option value="">${alle}</option>` + verdier.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+    };
+    sett($('velgLag'), lag, 'Alle lag');
+    sett($('velgAnlegg'), anlegg, 'Alle anlegg');
+  }
+
+  // ---------- Tegning ----------
+  function tidsKolonne(s, e) {
+    let h = '';
+    for (let m = s; m < e; m += 30) h += `<div class="tid${m % 60 === 0 ? ' hel' : ''}">${m === s ? '' : hhmm(m)}</div>`;
+    return `<div class="tidkol">${h}</div>`;
+  }
+  function linjer(s, e) {
+    let h = '';
+    for (let m = s; m < e; m += 30) h += `<div class="linje${(m + 30) % 60 === 0 ? ' hel' : ''}"></div>`;
+    return h;
+  }
+  function oktHtml(o, s, visBane) {
+    const slot = 40;
+    const top = (o.s - s) / 30 * slot, h = Math.max(22, (o.e - o.s) / 30 * slot - 3);
+    const b = 100 / o._lanes;
+    const idx = alleOkter.push(o) - 1;
+    return `<div class="okt${o.kamp ? ' kamp' : ''}" data-i="${idx}" style="top:${top + 1}px;height:${h}px;left:calc(${o._lane * b}% + 3px);width:calc(${b}% - 6px)" title="${esc(hhmm(o.s) + '–' + hhmm(o.e) + ' ' + o.lag)}">
+      <b>${esc(o.lag)}${o.kamp ? '<span class="merke">KAMP</span>' : ''}</b>
+      <span>${hhmm(o.s)}–${hhmm(o.e)}${visBane ? ' · ' + esc(o.anlegg === o.banenavn ? o.anlegg : o.anlegg + ' ' + o.banenavn) : ''}</span>
+    </div>`;
+  }
+  function naaLinje(s, e) {
+    const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+    if (m < s || m > e) return '';
+    return (m - s) / 30 * 40;
+  }
+
+  let alleOkter = [];
+
+  function tegnDag(data) {
+    const dag = data.dager[state.dagIndex];
+    const dagensOkter = filtrer(data.okter).filter(o => o.dag === dag.dag);
+    // Vis baner som er i bruk denne uka (og passer filteret)
+    const brukt = new Set(filtrer(data.okter).map(o => o.bane));
+    const baner = data.baner.filter(b => brukt.has(b.id));
+    if (!baner.length) return `<div class="tom">Ingen treninger eller kamper ${state.lag ? 'for ' + esc(state.lag) + ' ' : ''}denne uka.</div>`;
+    const [s, e] = tidsrom(dagensOkter.length ? dagensOkter : filtrer(data.okter));
+
+    const kolonner = `var(--timew) repeat(${baner.length}, minmax(var(--colw), 1fr))`;
+    // Anleggs-rad (slår sammen like anlegg ved siden av hverandre)
+    let anleggRad = '', i = 0;
+    while (i < baner.length) {
+      let j = i; while (j + 1 < baner.length && baner[j + 1].anlegg === baner[i].anlegg) j++;
+      anleggRad += `<div class="hcelle anlegg" style="grid-column:span ${j - i + 1}">${esc(baner[i].anlegg)}</div>`;
+      i = j + 1;
+    }
+    const baneRad = baner.map(b => `<div class="hcelle rad2">${esc(b.del)}</div>`).join('');
+
+    const kropp = baner.map(b => {
+      const liste = plasser(dagensOkter.filter(o => o.bane === b.id));
+      return `<div class="kol">${linjer(s, e)}${liste.map(o => oktHtml(o, s, false)).join('')}</div>`;
+    }).join('');
+
+    const idag = sammeDag(dag.dato, new Date());
+    const nt = idag ? naaLinje(s, e) : '';
+    return `<div class="rutenett" style="grid-template-columns:${kolonner}">
+      <div class="tidhode" style="grid-row:span 2">TID</div>
+      ${anleggRad}${baneRad}
+      ${tidsKolonne(s, e)}${kropp}
+      ${nt !== '' ? `<div class="naa" style="top:var(--hoyde-hode);transform:translateY(${nt}px);grid-column:1/-1"></div>` : ''}
+    </div>`;
+  }
+
+  function tegnUke(data) {
+    const okter = filtrer(data.okter);
+    const n = new Date(), naaMin = n.getHours() * 60 + n.getMinutes();
+    const kolonner = data.dager.map(d => {
+      const idag = sammeDag(d.dato, n);
+      const liste = okter.filter(o => o.dag === d.dag).sort((x, y) => x.s - y.s || x.anlegg.localeCompare(y.anlegg));
+      const kort = liste.map(o => {
+        const idx = alleOkter.push(o) - 1;
+        const ferdig = idag && o.e < naaMin;
+        return `<div class="ukekort${o.kamp ? ' kamp' : ''}${ferdig ? ' ferdig' : ''}" data-i="${idx}">
+          <div class="kl">${hhmm(o.s)}–${hhmm(o.e)}${o.kamp ? '<span class="merke">KAMP</span>' : ''}</div>
+          <div class="lag">${esc(o.lag)}</div>
+          <div class="sted">${esc(o.anlegg === o.banenavn ? o.anlegg : o.anlegg + ' · ' + o.banenavn)}</div>
+        </div>`;
+      }).join('') || '<div class="ingen">Ingen aktivitet</div>';
+      return `<div class="ukedag${idag ? ' idag' : ''}">
+        <div class="ukehode">${DAGNAVN[d.dag][0].toUpperCase() + DAGNAVN[d.dag].slice(1)}<small>${d.dato.getDate()}. ${MNDKORT[d.dato.getMonth()]}${idag ? ' · i dag' : ''}</small></div>
+        <div class="ukeliste">${kort}</div>
+      </div>`;
+    }).join('');
+    return `<div class="uke">${kolonner}</div>`;
+  }
+
+  function visMelding(t) { const m = $('melding'); m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; }
+
+  async function tegn() {
+    const wrap = $('wrap');
+    let data;
+    try {
+      data = await hentUke(state.frem);
+    } catch (err) {
+      wrap.innerHTML = `<div class="tom">Klarte ikke å hente banekalenderen akkurat nå.<br><small>${esc(err.message)}</small></div>`;
+      $('undertittel').textContent = 'Ikke tilgjengelig';
+      return;
+    }
+    if (data.ikke) {
+      state.frem = Math.max(0, state.frem - 1);
+      if (state.visning === 'dag') state.dagIndex = 6;
+      visMelding('SB2 har ikke publisert flere uker fremover ennå. Du ser siste tilgjengelige uke.');
+      return tegn();
+    }
+    if (state.dagIndex === null) {
+      const i = data.dager.findIndex(d => sammeDag(d.dato, new Date()));
+      state.dagIndex = i >= 0 ? i : 0;
+    }
+    state.dagIndex = Math.max(0, Math.min(data.dager.length - 1, state.dagIndex));
+    fyllValg(data);
+    alleOkter = [];
+
+    const dag = data.dager[state.dagIndex];
+    if (state.visning === 'dag') {
+      $('datoTekst').textContent = datoKort(dag.dato);
+      $('undertittel').textContent = DAGNAVN[dag.dag] + ' · uke ' + data.uke;
+      wrap.innerHTML = tegnDag(data);
+    } else {
+      const a = data.dager[0].dato, b = data.dager[data.dager.length - 1].dato;
+      $('datoTekst').textContent = 'Uke ' + data.uke;
+      $('undertittel').textContent = `${a.getDate()}. ${MNDKORT[a.getMonth()]} – ${b.getDate()}. ${MNDKORT[b.getMonth()]} ${b.getFullYear()}`;
+      wrap.innerHTML = tegnUke(data);
+    }
+    // Plasser "nå"-linjen under overskriftene
+    const r = wrap.querySelector('.rutenett');
+    if (r) {
+      const hodeH = [...r.querySelectorAll('.hcelle, .tidhode')].reduce((m, el) => Math.max(m, el.offsetTop + el.offsetHeight), 0);
+      r.style.setProperty('--hoyde-hode', hodeH + 'px');
+      const tidkol = r.querySelector('.tidkol');
+      const naa = r.querySelector('.naa');
+      if (naa && tidkol) {
+        const merke = document.createElement('div');
+        merke.className = 'naa-merke'; merke.textContent = 'Nå';
+        merke.style.top = (hodeH + parseFloat(naa.style.transform.match(/[\d.]+/)[0])) + 'px';
+        r.appendChild(merke);
+        if (!tegn._scrollet) { wrap.scrollTop = Math.max(0, parseFloat(naa.style.transform.match(/[\d.]+/)[0]) - 120); tegn._scrollet = true; }
+      }
+    }
+    $('visDag').classList.toggle('aktiv', state.visning === 'dag');
+    $('visUke').classList.toggle('aktiv', state.visning === 'uke');
+    $('forrige').disabled = state.frem === 0 && (state.visning === 'uke' || state.dagIndex === 0);
+    $('neste').disabled = state.frem >= state.maksFrem && (state.visning === 'uke' || state.dagIndex === data.dager.length - 1);
+    $('oppdatert').textContent = 'Oppdatert ' + hhmm(data.hentet.getHours() * 60 + data.hentet.getMinutes()) + ' · Kilde: SB2';
+  }
+
+  // ---------- Knapper ----------
+  async function flytt(retning) {
+    visMelding('');
+    const data = state.uker[state.frem];
+    if (state.visning === 'uke') {
+      state.frem = Math.max(0, state.frem + retning);
+    } else {
+      const ny = state.dagIndex + retning;
+      if (ny < 0) { if (state.frem > 0) { state.frem--; state.dagIndex = 6; } }
+      else if (data && ny >= data.dager.length) { state.frem++; state.dagIndex = 0; }
+      else state.dagIndex = ny;
+    }
+    tegn();
+  }
+  $('forrige').onclick = () => flytt(-1);
+  $('neste').onclick = () => flytt(1);
+  $('idag').onclick = () => { state.frem = 0; state.dagIndex = null; visMelding(''); tegn._scrollet = false; tegn(); };
+  $('visDag').onclick = () => { state.visning = 'dag'; tegn(); };
+  $('visUke').onclick = () => { state.visning = 'uke'; tegn(); };
+  $('velgLag').onchange = e => { state.lag = e.target.value; tegn(); };
+  $('velgAnlegg').onchange = e => { state.anlegg = e.target.value; tegn(); };
+
+  // Detaljer ved klikk (kun visning – ingen endringer)
+  $('wrap').addEventListener('click', e => {
+    const el = e.target.closest('.okt, .ukekort'); if (!el) return;
+    const o = alleOkter[+el.dataset.i]; if (!o) return;
+    $('pTittel').textContent = o.lag;
+    const d = o.dato;
+    $('pInnhold').innerHTML = `
+      <div class="rad"><span>Type</span>${o.kamp ? '<b style="color:var(--kamp)">Kamp</b>' : 'Trening'}</div>
+      <div class="rad"><span>Dag</span>${DAGNAVN[o.dag]} ${d.getDate()}. ${MNDKORT[d.getMonth()]}</div>
+      <div class="rad"><span>Tid</span>${hhmm(o.s)}–${hhmm(o.e)}</div>
+      <div class="rad"><span>Anlegg</span>${esc(o.anlegg)}</div>
+      ${o.banenavn !== o.anlegg ? `<div class="rad"><span>Bane</span>${esc(o.banenavn)}</div>` : ''}
+      ${o.ekstra.length ? `<div class="rad" style="color:var(--muted);font-size:13px">${o.ekstra.map(esc).join('<br>')}</div>` : ''}`;
+    $('popupBak').style.display = 'flex';
+  });
+  $('pLukk').onclick = () => $('popupBak').style.display = 'none';
+  $('popupBak').onclick = e => { if (e.target.id === 'popupBak') $('popupBak').style.display = 'none'; };
+
+  // Oppdater automatisk
+  setInterval(() => { state.uker = {}; state.maksFrem = 8; tegn(); }, OPPDATER_MIN * 60000);
+  setInterval(() => { if (state.uker[state.frem]) tegn(); }, 60000);
+
+  tegn();
+})();
+</script>
+</body>
+</html>
